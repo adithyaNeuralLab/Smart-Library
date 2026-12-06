@@ -1,0 +1,11 @@
+node_modules/
+**/node_modules/
+.env
+backend/.env
+frontend/dist/
+installer/.build-tmp/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+SmartLibrary-Installer.zip

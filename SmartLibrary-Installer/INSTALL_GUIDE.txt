@@ -1,0 +1,15 @@
+Smart Library v2.0 - Standalone Windows Installation
+====================================================
+
+Option 1: Guided Windows Installer
+  1. Ensure MongoDB is running locally on mongodb://127.0.0.1:27017
+  2. Double-click SmartLibrary-Setup.exe
+  3. Choose installation folder (default: %LocalAppData%\SmartLibrary)
+  4. Launch from the Desktop / Start Menu shortcut!
+
+Silent Install (CLI):
+  SmartLibrary-Setup.exe --silent
+
+Option 2: Portable Mode
+  Run payload\SmartLibrary.exe directly. It will auto-create .env on first
+  launch, start the server at http://localhost:5000, and open your browser.

@@ -1,0 +1,28 @@
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+
+const ProtectedRoute = ({ children, allowedRoles }) => {
+    const { user, loading } = useAuth();
+    const location = useLocation();
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="h-8 w-8 rounded-full border-3 border-blue-600 border-t-transparent animate-spin" />
+            </div>
+        );
+    }
+
+    if (!user) {
+        return <Navigate to="/login" state={{ from: location }} replace />;
+    }
+
+    if (allowedRoles && !allowedRoles.includes(user.role)) {
+        const home = user.role === "admin" ? "/admin" : "/student";
+        return <Navigate to={home} replace />;
+    }
+
+    return children;
+};
+
+export default ProtectedRoute;
