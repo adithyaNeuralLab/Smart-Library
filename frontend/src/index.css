@@ -221,3 +221,27 @@ dialog::backdrop {
   white-space: nowrap;
   border: 0;
 }
+
+/* Accessibility: adjustable font sizes & high-contrast mode */
+:root[data-font-scale="lg"] {
+  font-size: 18px;
+}
+
+:root[data-font-scale="xl"] {
+  font-size: 20px;
+}
+
+:root[data-contrast="high"] {
+  --sl-bg: light-dark(#ffffff, #000000);
+  --sl-surface: light-dark(#ffffff, #090d16);
+  --sl-border: light-dark(#0f172a, #f8fafc);
+  --sl-text: light-dark(#000000, #ffffff);
+  --sl-text-muted: light-dark(#1e293b, #e2e8f0);
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+}

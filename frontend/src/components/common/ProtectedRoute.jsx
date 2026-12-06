@@ -18,8 +18,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     }
 
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-        const home = user.role === "admin" ? "/admin" : "/student";
-        return <Navigate to={home} replace />;
+        const isStaff = ["super_admin", "librarian", "assistant_librarian", "admin"].includes(user.role);
+        return <Navigate to={isStaff ? "/admin" : "/student"} replace />;
     }
 
     return children;

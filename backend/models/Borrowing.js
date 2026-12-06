@@ -14,6 +14,12 @@ const borrowingSchema = new mongoose.Schema(
             required: true
         },
 
+        branch: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Branch",
+            default: null
+        },
+
         issueDate: {
             type: Date,
             default: Date.now
@@ -50,6 +56,16 @@ const borrowingSchema = new mongoose.Schema(
         finePaid: {
             type: Boolean,
             default: false
+        },
+
+        paymentRef: {
+            type: String,
+            default: ""
+        },
+
+        lastNotifiedAt: {
+            type: Date,
+            default: null
         }
     },
     {
@@ -57,7 +73,6 @@ const borrowingSchema = new mongoose.Schema(
     }
 );
 
-// Prevent duplicate active borrowings of the same book by the same user at DB level
 borrowingSchema.index(
     { user: 1, book: 1 },
     {

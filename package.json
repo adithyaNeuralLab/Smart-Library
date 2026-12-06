@@ -1,6 +1,6 @@
 {
   "name": "smart-library",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Full-stack Smart Library Management System with React 19, Express 5, MongoDB, analytics, and standalone Windows installer.",
   "scripts": {

@@ -31,19 +31,21 @@ export const AuthProvider = ({ children }) => {
         };
     }, []);
 
-    const login = async (email, password) => {
-        const data = await authService.login(email, password);
+    const login = async (email, password, totpCode) => {
+        const data = await authService.login(email, password, totpCode);
+        if (data.requiresTwoFactor) {
+            return data;
+        }
         localStorage.setItem("token", data.token);
         const loggedInUser = data.user || data;
         setUser(loggedInUser);
         return { ...data, user: loggedInUser };
     };
 
-    const register = async (userData) => {
-        return authService.register(userData);
-    };
+    const register = async (userData) => authService.register(userData);
 
-    const logout = () => {
+    const logout = async () => {
+        await authService.logout();
         localStorage.removeItem("token");
         setUser(null);
     };
