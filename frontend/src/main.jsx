@@ -6,18 +6,27 @@ import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
+import { PreferencesProvider } from "./context/PreferencesContext";
 
 import "./index.css";
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+}
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
         <BrowserRouter>
             <ThemeProvider>
-                <ToastProvider>
-                    <AuthProvider>
-                        <App />
-                    </AuthProvider>
-                </ToastProvider>
+                <PreferencesProvider>
+                    <ToastProvider>
+                        <AuthProvider>
+                            <App />
+                        </AuthProvider>
+                    </ToastProvider>
+                </PreferencesProvider>
             </ThemeProvider>
         </BrowserRouter>
     </React.StrictMode>

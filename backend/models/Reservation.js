@@ -20,7 +20,17 @@ const reservationSchema = new mongoose.Schema(
             default: "waiting"
         },
 
+        priority: {
+            type: Number,
+            default: 1 // 2 for faculty, 1 for student/guest
+        },
+
         notifiedAt: {
+            type: Date,
+            default: null
+        },
+
+        expiresAt: {
             type: Date,
             default: null
         }

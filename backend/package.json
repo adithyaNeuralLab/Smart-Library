@@ -1,7 +1,7 @@
 {
   "name": "smart-library-backend",
-  "version": "2.0.0",
-  "description": "Smart Library Management System REST API",
+  "version": "3.0.0",
+  "description": "Smart Library Platform v3.0 REST API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -16,13 +16,16 @@
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.10.4"
+    "mongoose": "^9.10.4",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

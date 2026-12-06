@@ -74,7 +74,7 @@ run(
 fs.writeFileSync(
     path.join(outDir, "INSTALL_GUIDE.txt"),
     [
-        "Smart Library v2.0 - Standalone Windows Installation",
+        "Smart Library v3.0 - Standalone Windows Installation",
         "====================================================",
         "",
         "Option 1: Guided Windows Installer",

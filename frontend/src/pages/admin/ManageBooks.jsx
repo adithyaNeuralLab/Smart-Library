@@ -10,6 +10,7 @@ import BookTable from "../../components/admin/BookTable";
 import BookFormModal from "../../components/admin/BookFormModal";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import Pagination from "../../components/common/Pagination";
+import BookQrModal from "../../components/books/BookQrModal";
 
 const ManageBooks = () => {
     const { toast } = useToast();
@@ -26,6 +27,7 @@ const ManageBooks = () => {
 
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [qrBook, setQrBook] = useState(null);
 
     const fetchBooks = useCallback(async (pageNum = page, searchVal = search) => {
         try {
@@ -163,6 +165,7 @@ const ManageBooks = () => {
                     <>
                         <BookTable
                             books={books}
+                            onShowQr={setQrBook}
                             onEdit={(book) => {
                                 setEditingBook(book);
                                 setFormOpen(true);
@@ -198,6 +201,7 @@ const ManageBooks = () => {
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setDeleteTarget(null)}
             />
+            <BookQrModal book={qrBook} open={Boolean(qrBook)} onClose={() => setQrBook(null)} />
         </div>
     );
 };

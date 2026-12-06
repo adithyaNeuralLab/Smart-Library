@@ -3,6 +3,7 @@ const {
     borrowBook,
     returnBook,
     adminReturnBook,
+    scanBorrowOrReturn,
     renewBook,
     waiveFine,
     getMyBorrowings,
@@ -15,6 +16,7 @@ const validateObjectId = require("../middleware/validateObjectId");
 const router = express.Router();
 
 router.get("/my", authMiddleware, getMyBorrowings);
+router.post("/scan-action", authMiddleware, scanBorrowOrReturn);
 router.post("/:bookId", authMiddleware, validateObjectId("bookId"), borrowBook);
 router.put("/:id/return", authMiddleware, validateObjectId("id"), returnBook);
 router.put("/:id/renew", authMiddleware, validateObjectId("id"), renewBook);

@@ -32,7 +32,7 @@ namespace SmartLibrarySetup
 
             var header = new Label
             {
-                Text = "Smart Library v2.0 Installer",
+                Text = "Smart Library v3.0 Installer",
                 Font = new Font("Segoe UI", 15f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 64, 175),
                 Location = new Point(24, 20),
