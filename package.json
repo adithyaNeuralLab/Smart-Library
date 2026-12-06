@@ -1,0 +1,16 @@
+{
+  "name": "smart-library",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Full-stack Smart Library Management System with React 19, Express 5, MongoDB, analytics, and standalone Windows installer.",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "start:backend": "npm --prefix backend start",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "lint": "npm --prefix frontend run lint",
+    "build": "npm --prefix frontend run build",
+    "build:installer": "node installer/build-installer.mjs"
+  }
+}

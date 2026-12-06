@@ -1,0 +1,16 @@
+export const BOOK_CATEGORIES = [
+    "Programming",
+    "Data Science",
+    "Machine Learning",
+    "Artificial Intelligence",
+    "Database",
+    "Networking",
+    "Cloud Computing",
+    "Cyber Security",
+    "Fiction",
+    "Self Help",
+    "Web Development",
+    "Java",
+    "Operating Systems",
+    "Software Engineering",
+];
