@@ -1,34 +1,37 @@
-# Smart Library Management System (v2.0)
+# Smart Library Management System (v3.0 — AI Digital Library Platform)
 
-A full-stack, security-hardened library management platform built with **React 19**, **Tailwind CSS v4**, **Recharts**, **Express 5**, and **MongoDB**, complete with personalized recommendations, book reviews, waitlist reservations, overdue fine tracking, admin analytics, and a **standalone Windows `.exe` installer**.
-
----
-
-## Key Features
-
-### Reader / Student Portal
-- **Catalog Discovery**: Full-text/safe search by title, author, or ISBN, category & minimum-rating filters, availability filter, sorting (`Newest`, `Highest Rated`, `Title A–Z`, `Most Available`), and pagination.
-- **Interactive Book Details Modal**: Native accessible `<dialog>` showing full metadata, availability, wishlist toggle, direct borrow/reserve actions, and community **Reviews & 1–5 Star Ratings**.
-- **My Books, Renewals & Fines**: Tabbed loan tracker (`All`, `Active`, `Overdue`, `Returned`), automatic overdue detection with daily fine calculation, one-click **+7 day renewal**, and active **Waitlist Reservations** (automatically promoted to `Ready` when a copy is returned).
-- **Wishlist & Personalized Recommendations**: Bookmark books for later and get curated picks based on favorite categories, borrowing history, and top-rated fallbacks.
-- **Profile & Theme Preferences**: Update profile & password; switch seamlessly between **System**, **Light**, and **Dark** themes (`color-scheme` + FOUC prevention).
-
-### Administrator Console
-- **Admin Dashboard**: Real-time KPI cards (total books, students, active loans, overdue loans, returned count, average rating) and category distribution bars.
-- **Inventory Management (`Manage Books`)**: Modular table + native modal form to add, edit, or delete books (prevents deleting books with active loans).
-- **Borrowings & Fine Control (`Manage Borrowings`)**: Filter by status, search by student or book, process returns on behalf of students, and clear/waive overdue fines.
-- **Member Directory (`Manage Users`)**: Search members, inspect active/overdue counts, and suspend or reactivate accounts.
-- **Analytics & CSV Export**: Interactive Recharts visualizations (Monthly Borrowing Trends, Catalog by Category, Most Popular Books, Most Active Readers, Category Average Ratings) + one-click CSV report export.
+An enterprise-grade, AI-powered academic digital library platform built with **React 19**, **Tailwind CSS v4**, **Recharts**, **Express 5**, **MongoDB**, and a **standalone Windows `.exe` installer** — designed for engineering colleges and VTU university campuses.
 
 ---
 
-## Security & Architecture Hardening
+## What's New in v3.0
 
-- **NoSQL Injection & ReDoS Protection**: Strict input sanitization (`backend/utils/sanitize.js`), regex escaping on search/author filters, string type coercion, and bounded pagination.
-- **Mass Assignment Protection**: Explicit field whitelists when creating/updating books and user profiles.
-- **Concurrency-Safe Borrowing**: Atomic `Book.findOneAndUpdate` stock decrement with rollback + MongoDB partial unique index preventing duplicate active loans or negative stock under concurrent requests.
-- **Authentication & RBAC**: `bcryptjs` (cost 12), HS256 JWT verification checking live `isActive` user status, role-based access control (`student` vs `admin`), and `validateObjectId` middleware.
-- **HTTP Hardening**: `helmet` security headers, origin-restricted `cors`, `100kb` JSON body limits, `express-rate-limit` on `/api` and `/api/auth`, and safe centralized error handling.
+- **AI Library Assistant Chatbot**: Natural-language assistant answering live queries on book availability, authors, categories, borrowing policies, active loans, fines, and recommendations.
+- **Hybrid Recommendation Engine**: Combines **Collaborative Filtering** (cosine similarity over reader interactions), **Content-Based Filtering** (favorite/borrowed categories & authors), and popularity/rating scores with explanation reasons.
+- **AI Document Summarization & Quiz Generator**: Extractive chapter/notes summarization, key concept extraction, conceptual question banks, and interactive practice quizzes from authorized PDFs/study materials.
+- **Digital Library & Study Workspace**: Upload and manage authorized PDFs/e-books/research papers/VTU notes with role-based access control, download permissions, **bookmarks**, **annotations**, **reading progress tracking**, and full-text content search.
+- **OCR, QR Code / Barcode & RFID Automation**:
+  - OCR cover-text metadata extractor (Title, Author, ISBN, Publisher, Edition, Year).
+  - Printable QR code labels per book (`GET /api/books/:id/qr`).
+  - One-scan **QR / Barcode / RFID Issue & Return Station** + **RFID Shelf Stock Verification Audit** with condition & maintenance logs.
+- **VTU Syllabus Discovery & Faculty Collections**: Map VTU schemes, departments, semesters, subject codes (`BCS403`, `BCS502`, `BAI501`, etc.), modules, and textbooks; extended Faculty borrowing limits & course collections.
+- **Advanced Fuzzy & Semantic Search**: Typo-tolerant Levenshtein matching, semantic academic synonym expansion (`ai`, `ml`, `dbms`, `os`, `cn`, `dsa`), multi-attribute filters (`publisher`, `edition`, `year`, `language`, `branch`), autocomplete, and digital content search.
+- **Priority Waitlist Reservations & Multi-Channel Notifications**: Queue positions, estimated wait times, faculty priority allocation, and automated reminders (In-App, Email, SMS, WhatsApp adapters).
+- **Advanced Fine Management & Online Checkout**: Configurable grace period, holiday exclusions, max fine cap, Razorpay/Sandbox payment checkout, digital receipts, and transaction history.
+- **Student Reading Analytics & Gamification**: Monthly reading goals, streaks, reward points, achievement badges, reading challenges, and department-wise leaderboards.
+- **Procurement, Multi-Branch & Transfers**: Faculty/student purchase requests, vendor management, POs & expenditure tracking, multiple campus/department branches, and inter-library book transfers.
+- **Library Events & Feedback/Grievance Portal**: Exhibitions, workshops, reading clubs with RSVP registration, plus issue/feedback ticketing with resolution tracking.
+- **Enterprise Security, Granular RBAC & Audit Trail**:
+  - Refresh-token rotation via `httpOnly` cookies + reuse detection.
+  - Optional **TOTP Two-Factor Authentication (2FA)**, forgot/reset password, email verification, account lockout policies, suspicious login detection, and active device session revocation.
+  - Configurable permissions across `super_admin`, `librarian`, `assistant_librarian`, `admin`, `faculty`, `student`, and `guest` roles.
+  - Full administrative **Audit Trail** for every catalog, borrowing, security, and configuration change.
+- **Predictive Intelligence, Reports, Backups & Config**:
+  - Demand forecasting, unavailable high-demand alerts, overdue risk scoring, underutilized inventory detection, and procurement suggestions.
+  - Custom date-range & department/semester reports with **CSV**, **Excel (`.xls`)**, and **Print/PDF** exports.
+  - Automated & manual database backup snapshots (`backend/backups/`), restore, and live system health monitoring.
+  - Admin **System Configuration** UI for loan limits, durations, fine policies, holidays, operating hours, and academic calendars.
+- **PWA, Accessibility & Multilingual UI**: Installable Progressive Web App (`manifest.webmanifest` + offline `sw.js`), keyboard navigation, adjustable font sizes (`Normal`, `Large`, `Extra Large`), High-Contrast mode, Dark/Light/System theme, and **English / Kannada (`ಕನ್ನಡ`)** language switching.
 
 ---
 
@@ -38,25 +41,25 @@ A full-stack, security-hardened library management platform built with **React 1
 SmartLibrary/
 ├── backend/
 │   ├── config/          # Environment validation & MongoDB connection
-│   ├── controllers/     # Modular route handlers (auth, books, borrowings, reviews, reservations, wishlist, users, analytics, recommendations)
-│   ├── middleware/      # Auth, admin RBAC, rate limiters, ObjectId validation, error handler
-│   ├── models/          # Mongoose schemas (User, Book, Borrowing, Review, Reservation)
-│   ├── routes/          # Express route definitions
-│   ├── seed/            # Admin & demo catalog seeders
-│   ├── tests/           # Node.js unit & Supertest API integration tests
-│   ├── utils/           # Input sanitization & overdue/fine helpers
-│   ├── app.js           # Express app configuration
-│   └── server.js        # Server bootstrap & scheduled overdue sync
+│   ├── controllers/     # Modular REST controllers (auth, books, borrowings, ai, digital, fines, gamification, procurement, inventory, branches, syllabus, community, system, analytics)
+│   ├── middleware/      # JWT auth, staff/admin RBAC, granular permissions, rate limiters, ObjectId validation, error handler
+│   ├── models/          # 20 Mongoose schemas (User, Session, RolePermission, SystemConfig, Book, Branch, TransferRequest, DigitalResource, Borrowing, Review, Reservation, Notification, Transaction, Vendor, ProcurementRequest, InventoryAudit, VTUSyllabus, CourseCollection, LibraryEvent, Grievance, AuditLog, BackupRecord, ReadingChallenge)
+│   ├── routes/          # Modular Express 5 routes
+│   ├── seed/            # Admin, faculty, student, VTU syllabus, digital & catalog seeders
+│   ├── services/        # AI assistant, AI summarizer, hybrid recommendations, fuzzy search, notifications, gamification, predictive intelligence, backups, config
+│   ├── tests/           # Node.js unit & Supertest API integration suites (19 tests)
+│   ├── utils/           # Input sanitization, TOTP 2FA, PDF text extractor, audit logger, overdue/fine calculator
+│   ├── app.js           # Express application wiring & security headers
+│   └── server.js        # Server bootstrap & scheduled reminders/backups
 ├── frontend/
-│   ├── src/
-│   │   ├── components/  # Modular UI components (common/, layout/, books/, admin/)
-│   │   ├── constants/   # Shared categories
-│   │   ├── context/     # AuthContext, ThemeContext, ToastContext
-│   │   ├── pages/       # Auth, Student, and Admin route pages
-│   │   ├── services/    # Axios API modules
-│   │   ├── tests/       # Vitest & React Testing Library specs
-│   │   └── utils/       # Date, currency, and error formatters
-│   └── vite.config.js
+│   ├── public/          # PWA manifest.webmanifest, service worker sw.js, icons
+│   └── src/
+│       ├── components/  # Reusable UI (common/, layout/, books/, admin/, ai/)
+│       ├── context/     # AuthContext, ThemeContext, PreferencesContext, ToastContext
+│       ├── i18n/        # English & Kannada translations
+│       ├── pages/       # Auth, Student, Shared (Digital Library, VTU Syllabus, Community), and Admin pages
+│       ├── services/    # Modular Axios API clients with refresh-token interceptor
+│       └── tests/       # Vitest & React Testing Library specs (9 tests)
 ├── installer/           # Standalone Windows .exe & Setup.exe build scripts
 └── SmartLibrary-Installer/  # Ready-to-distribute Windows installer folder
 ```
@@ -73,7 +76,6 @@ SmartLibrary/
 ```bash
 cp backend/.env.example backend/.env
 ```
-Update `JWT_SECRET` and `MONGO_URI` in `backend/.env` as needed.
 
 ### 2. Install Dependencies & Seed Demo Data
 ```bash
@@ -81,12 +83,12 @@ npm --prefix backend install
 npm --prefix frontend install
 npm run seed
 ```
-Demo accounts created by `npm run seed`:
+Seeded demo credentials:
 - **Admin**: `admin@smartlibrary.com` / `Admin@1234`
+- **Faculty**: `faculty@smartlibrary.com` / `Faculty@1234`
 - **Student**: `student1@smartlibrary.com` / `Student@1234`
 
 ### 3. Run Locally
-Open two terminals:
 ```bash
 # Terminal 1 — Backend API (http://localhost:5000)
 npm run dev:backend
@@ -99,25 +101,22 @@ npm run dev:frontend
 
 ## Standalone Windows `.exe` Installation
 
-The `SmartLibrary-Installer/` folder contains a standalone distribution compiled with Node.js Single Executable Application (SEA) and a native Windows setup wizard:
+The `SmartLibrary-Installer/` folder contains the compiled Node.js 22 Single Executable Application (`SmartLibrary.exe`) and native Windows Setup wizard (`SmartLibrary-Setup.exe`):
 
-- **Guided Installer**: Double-click `SmartLibrary-Installer/SmartLibrary-Setup.exe` (or run `SmartLibrary-Setup.exe --silent`) to install into `%LocalAppData%\SmartLibrary`, create Desktop & Start Menu shortcuts, and launch the app.
-- **Portable Mode**: Run `SmartLibrary-Installer/payload/SmartLibrary.exe` directly. On first launch it auto-generates `.env`, connects to local MongoDB, serves the compiled React frontend + API on `http://localhost:5000`, and opens your browser automatically.
+- **Guided Windows Setup**: Double-click `SmartLibrary-Installer/SmartLibrary-Setup.exe` (or run `SmartLibrary-Setup.exe --silent`) to install to `%LocalAppData%\SmartLibrary` with Desktop & Start Menu shortcuts.
+- **Portable Mode**: Run `SmartLibrary-Installer/payload/SmartLibrary.exe` directly. On first run it auto-generates `.env`, connects to local MongoDB, serves the UI + API at `http://localhost:5000`, and opens your browser.
 
-To rebuild the standalone installer from source on Windows:
+Rebuild from source on Windows:
 ```bash
 npm run build:installer
 ```
 
 ---
 
-## Testing & Verification
+## Testing & Security Verification
 
 ```bash
-# Run backend unit + API integration tests (15 tests)
 npm --prefix backend test
-
-# Run frontend unit/component tests, ESLint, and production build
 npm --prefix frontend test
 npm run lint
 npm run build

@@ -4,6 +4,8 @@ node_modules/
 backend/.env
 frontend/dist/
 installer/.build-tmp/
+backend/uploads/
+backend/backups/
 *.log
 npm-debug.log*
 .DS_Store

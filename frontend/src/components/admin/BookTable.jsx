@@ -1,7 +1,7 @@
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, QrCode } from "lucide-react";
 import StarRating from "../common/StarRating";
 
-const BookTable = ({ books, onEdit, onDelete }) => {
+const BookTable = ({ books, onEdit, onDelete, onShowQr }) => {
     return (
         <div
             tabIndex={0}
@@ -52,6 +52,16 @@ const BookTable = ({ books, onEdit, onDelete }) => {
                             </td>
                             <td data-label="Actions" className="px-5 py-3.5 text-right">
                                 <div className="inline-flex items-center gap-2">
+                                    {onShowQr && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onShowQr(book)}
+                                            aria-label={`QR Code for ${book.title}`}
+                                            className="p-2 rounded-lg border sl-border hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                        >
+                                            <QrCode size={16} />
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => onEdit(book)}

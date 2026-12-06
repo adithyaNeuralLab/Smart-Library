@@ -7,8 +7,6 @@ export const userService = {
         });
         return Array.isArray(data) ? data : [];
     },
-    toggleStatus: async (userId) => {
-        const { data } = await api.put(`/users/${userId}/toggle-status`);
-        return data;
-    },
+    toggleStatus: async (userId) => (await api.put(`/users/${userId}/toggle-status`)).data,
+    updateRole: async (userId, role) => (await api.put(`/users/${userId}/role`, { role })).data,
 };

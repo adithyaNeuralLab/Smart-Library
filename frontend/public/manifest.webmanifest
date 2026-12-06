@@ -1,0 +1,17 @@
+{
+  "name": "Smart Library — AI Digital Library Platform",
+  "short_name": "Smart Library",
+  "description": "AI-powered academic digital library management platform with VTU syllabus mapping, QR/RFID scan, and offline catalog access.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

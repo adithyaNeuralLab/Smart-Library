@@ -7,6 +7,13 @@ const Book = require("../models/Book");
 const Borrowing = require("../models/Borrowing");
 const Review = require("../models/Review");
 const Reservation = require("../models/Reservation");
+const Branch = require("../models/Branch");
+const VTUSyllabus = require("../models/VTUSyllabus");
+const DigitalResource = require("../models/DigitalResource");
+const LibraryEvent = require("../models/LibraryEvent");
+const ReadingChallenge = require("../models/ReadingChallenge");
+const Vendor = require("../models/Vendor");
+const { getSystemConfig, ensureRolePermissions } = require("../services/configService");
 
 
 // ==========================================
@@ -394,16 +401,32 @@ const seedData = async () => {
         await Reservation.deleteMany({});
         await Book.deleteMany({});
 
-        // Ensure default admin and demo students exist
-        const adminExists = await User.findOne({ email: "admin@smartlibrary.com" });
-        if (!adminExists) {
+        // Ensure default admin, faculty, and demo students exist
+        let adminUser = await User.findOne({ email: "admin@smartlibrary.com" });
+        if (!adminUser) {
             const adminPassword = await bcrypt.hash("Admin@1234", 12);
-            await User.create({
+            adminUser = await User.create({
                 name: "Library Admin",
                 email: "admin@smartlibrary.com",
                 password: adminPassword,
                 role: "admin",
-                favoriteCategory: "Programming"
+                department: "Administration",
+                favoriteCategory: "Programming",
+                emailVerified: true
+            });
+        }
+
+        let facultyUser = await User.findOne({ email: "faculty@smartlibrary.com" });
+        if (!facultyUser) {
+            const facultyPassword = await bcrypt.hash("Faculty@1234", 12);
+            facultyUser = await User.create({
+                name: "Dr. Kavitha Rao",
+                email: "faculty@smartlibrary.com",
+                password: facultyPassword,
+                role: "faculty",
+                department: "CSE",
+                favoriteCategory: "Artificial Intelligence",
+                emailVerified: true
             });
         }
 
@@ -416,25 +439,60 @@ const seedData = async () => {
                     email: "student1@smartlibrary.com",
                     password: studentPassword,
                     role: "student",
-                    favoriteCategory: "Programming"
+                    department: "CSE",
+                    semester: 5,
+                    usn: "1CR22CS001",
+                    points: 120,
+                    badges: ["First Book", "Avid Reader", "Century Points"],
+                    readingStreak: 4,
+                    favoriteCategory: "Programming",
+                    emailVerified: true
                 },
                 {
                     name: "Priya Nair",
                     email: "student2@smartlibrary.com",
                     password: studentPassword,
                     role: "student",
-                    favoriteCategory: "Machine Learning"
+                    department: "AIML",
+                    semester: 5,
+                    usn: "1CR22AI014",
+                    points: 95,
+                    badges: ["First Book", "Streak Master"],
+                    readingStreak: 3,
+                    favoriteCategory: "Machine Learning",
+                    emailVerified: true
                 }
             ]);
             console.log("Created demo student accounts (student1@smartlibrary.com / Student@1234)");
         }
 
+        await Promise.all([getSystemConfig(), ensureRolePermissions()]);
+
+        // Branches
+        await Branch.deleteMany({});
+        const branches = await Branch.insertMany([
+            { name: "Central Library", code: "CEN", campus: "Main Campus", section: "General & Reference", department: "All" },
+            { name: "CSE Departmental Library", code: "CSE", campus: "Engineering Block B", section: "Computing & AI", department: "CSE" },
+            { name: "Research & PG Wing", code: "RES", campus: "Innovation Center", section: "Journals & Theses", department: "AIML" }
+        ]);
+
         console.log("Creating books...");
 
         const createdBooks = await Book.insertMany(
-            books.map((book) => ({
+            books.map((book, idx) => ({
                 ...book,
-                availableCopies: book.totalCopies
+                availableCopies: book.totalCopies,
+                branch: branches[idx % branches.length]._id,
+                branchName: branches[idx % branches.length].name,
+                rfidTag: `RFID-SL-${String(1001 + idx)}`,
+                publisher: book.publisher || (idx % 2 === 0 ? "Pearson Education" : "O'Reilly Media"),
+                edition: book.edition || "4th Edition",
+                language: "English",
+                shelfLocation: {
+                    aisle: `A${(idx % 5) + 1}`,
+                    rack: `R${(idx % 4) + 1}`,
+                    shelf: `S${(idx % 3) + 1}`
+                }
             }))
         );
 
@@ -505,6 +563,123 @@ const seedData = async () => {
         }
 
         console.log(`${borrowings.length} borrowing records created`);
+
+        // VTU Syllabus Mappings
+        await VTUSyllabus.deleteMany({});
+        const findBooksByCat = (cat) => createdBooks.filter((b) => b.category === cat).slice(0, 3).map((b) => b._id);
+        await VTUSyllabus.insertMany([
+            {
+                scheme: "2022 Scheme",
+                department: "CSE",
+                semester: 4,
+                subjectCode: "BCS403",
+                subjectName: "Database Management Systems",
+                modules: [
+                    { number: 1, title: "ER Model & Relational Algebra", topics: ["Entities", "Normalization", "SQL"] },
+                    { number: 2, title: "Transaction Processing & NoSQL", topics: ["ACID", "Concurrency", "MongoDB"] }
+                ],
+                recommendedBooks: findBooksByCat("Database"),
+                referenceTitles: ["Fundamentals of Database Systems - Elmasri & Navathe"]
+            },
+            {
+                scheme: "2022 Scheme",
+                department: "CSE",
+                semester: 5,
+                subjectCode: "BCS502",
+                subjectName: "Computer Networks",
+                modules: [
+                    { number: 1, title: "Application & Transport Layer", topics: ["HTTP", "TCP", "UDP", "Congestion Control"] },
+                    { number: 2, title: "Network Layer & Routing", topics: ["IPv4", "OSPF", "BGP"] }
+                ],
+                recommendedBooks: findBooksByCat("Networking"),
+                referenceTitles: ["Computer Networking: A Top-Down Approach - Kurose & Ross"]
+            },
+            {
+                scheme: "2022 Scheme",
+                department: "AIML",
+                semester: 5,
+                subjectCode: "BAI501",
+                subjectName: "Machine Learning & Deep Learning",
+                modules: [
+                    { number: 1, title: "Supervised Learning", topics: ["Regression", "Decision Trees", "SVM"] },
+                    { number: 2, title: "Neural Networks", topics: ["Backpropagation", "CNN", "Transformers"] }
+                ],
+                recommendedBooks: findBooksByCat("Machine Learning").concat(findBooksByCat("Artificial Intelligence")),
+                referenceTitles: ["Hands-On Machine Learning - Aurélien Géron"]
+            }
+        ]);
+
+        // Digital Library Resources
+        await DigitalResource.deleteMany({});
+        await DigitalResource.insertMany([
+            {
+                title: "VTU BCS403 DBMS Complete Module Notes",
+                author: "Dr. Kavitha Rao",
+                category: "Database",
+                type: "notes",
+                subjectCode: "BCS403",
+                department: "CSE",
+                description: "Comprehensive module notes covering relational algebra, normalization (1NF to BCNF), ACID transactions, and NoSQL document stores.",
+                extractedText:
+                    "Database Management Systems organize structured and unstructured information efficiently. Relational databases use tables, primary keys, foreign keys, and SQL queries. Normalization eliminates redundancy through First Normal Form, Second Normal Form, Third Normal Form, and Boyce-Codd Normal Form. Transactions guarantee Atomicity, Consistency, Isolation, and Durability known as ACID properties. Indexing structures such as B-Trees accelerate lookup queries. NoSQL databases such as MongoDB store flexible JSON-like documents for horizontal scalability.",
+                uploadedBy: facultyUser._id
+            },
+            {
+                title: "Transformers & Attention Mechanisms Research Primer",
+                author: "Dr. Kavitha Rao",
+                category: "Artificial Intelligence",
+                type: "research_paper",
+                subjectCode: "BAI501",
+                department: "AIML",
+                description: "Introductory primer on self-attention, positional encoding, and large language model architectures.",
+                extractedText:
+                    "Modern artificial intelligence relies heavily on transformer architectures powered by self-attention mechanisms. Unlike recurrent networks, transformers process sequence tokens in parallel using queries, keys, and values. Multi-head attention captures diverse contextual relationships across long documents. Positional encodings inject token order information. Pre-trained language models can perform summarization, semantic search, and question answering effectively.",
+                uploadedBy: facultyUser._id
+            }
+        ]);
+
+        // Events, Challenges, Vendors
+        await Promise.all([LibraryEvent.deleteMany({}), ReadingChallenge.deleteMany({}), Vendor.deleteMany({})]);
+        await LibraryEvent.insertMany([
+            {
+                title: "Clean Code & Software Craftsmanship Workshop",
+                type: "workshop",
+                description: "Hands-on engineering workshop exploring refactoring patterns and testable modular design.",
+                venue: "Central Library Seminar Hall",
+                eventDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                capacity: 80,
+                createdBy: adminUser._id,
+                attendees: [students[0]._id]
+            },
+            {
+                title: "Annual VTU Technical Book Exhibition",
+                type: "exhibition",
+                description: "Explore 500+ latest textbooks and IEEE journals across CSE, AIML, and ECE.",
+                venue: "Main Campus Atrium",
+                eventDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+                capacity: 300,
+                createdBy: adminUser._id
+            }
+        ]);
+
+        await ReadingChallenge.create({
+            title: "Semester 2026 Reading Sprint",
+            description: "Borrow and return 5 technical or non-fiction books before semester end to earn 150 bonus points!",
+            targetBooks: 5,
+            pointsReward: 150,
+            department: "All",
+            endDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
+            participants: [{ user: students[0]._id, progress: 2, completed: false }]
+        });
+
+        await Vendor.create({
+            name: "Sapna Book House Academic Distributors",
+            email: "orders@sapnabooks.example.com",
+            phone: "+91-80-40114455",
+            address: "Gandhinagar, Bengaluru, Karnataka",
+            gstNumber: "29AABCS1234F1Z5"
+        });
+
         console.log("Demo data inserted successfully!");
         process.exit(0);
     } catch (error) {

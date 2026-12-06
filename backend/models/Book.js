@@ -41,6 +41,27 @@ const bookSchema = new mongoose.Schema(
             }
         },
 
+        publisher: {
+            type: String,
+            default: "",
+            trim: true,
+            maxlength: 120
+        },
+
+        edition: {
+            type: String,
+            default: "",
+            trim: true,
+            maxlength: 50
+        },
+
+        language: {
+            type: String,
+            default: "English",
+            trim: true,
+            maxlength: 40
+        },
+
         publishedYear: {
             type: Number,
             min: 1000,
@@ -83,13 +104,63 @@ const bookSchema = new mongoose.Schema(
         image: {
             type: String,
             default: ""
-        }
+        },
+
+        // Hardware / Inventory / Multi-Branch metadata
+        rfidTag: {
+            type: String,
+            unique: true,
+            sparse: true,
+            trim: true,
+            set: (val) => {
+                if (typeof val !== "string") return undefined;
+                const trimmed = val.trim();
+                return trimmed.length > 0 ? trimmed : undefined;
+            }
+        },
+
+        branch: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Branch",
+            default: null
+        },
+
+        branchName: {
+            type: String,
+            default: "Central Library",
+            trim: true
+        },
+
+        shelfLocation: {
+            aisle: { type: String, default: "A1" },
+            rack: { type: String, default: "R1" },
+            shelf: { type: String, default: "S1" }
+        },
+
+        condition: {
+            type: String,
+            enum: ["new", "good", "fair", "damaged", "lost"],
+            default: "good"
+        },
+
+        tags: [{ type: String, trim: true }],
+
+        vtuSubjectCodes: [{ type: String, trim: true }],
+
+        maintenanceHistory: [
+            {
+                date: { type: Date, default: Date.now },
+                action: String,
+                notes: String,
+                by: String
+            }
+        ]
     },
     {
         timestamps: true
     }
 );
 
-bookSchema.index({ title: "text", author: "text", category: "text" });
+bookSchema.index({ title: "text", author: "text", category: "text", description: "text", publisher: "text" });
 
 module.exports = mongoose.model("Book", bookSchema);

@@ -253,11 +253,16 @@ const MyBooks = () => {
                                     <div>
                                         <p className="font-semibold text-sm">{res.book?.title || "Book"}</p>
                                         <p className="text-xs sl-text-muted">{res.book?.author}</p>
-                                        <div className="mt-2">
+                                        <div className="mt-2 flex flex-wrap items-center gap-2">
                                             <StatusBadge
                                                 status={res.status}
                                                 label={res.status === "ready" ? "Ready to Borrow!" : "On Waitlist"}
                                             />
+                                            {res.status === "waiting" && res.queuePosition > 0 && (
+                                                <span className="text-[11px] sl-text-muted">
+                                                    Queue #{res.queuePosition} · ~{res.estimatedWaitDays}d wait
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
                                     <button
